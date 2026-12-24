@@ -1,0 +1,9 @@
+[
+  {"query": "I’m at my desk for five minutes. Where are we and what do you need me to decide before you carry on?", "should_trigger": true},
+  {"query": "Back now. You parked product questions for my return. Walk me through those and tell me what else you need for today.", "should_trigger": true},
+  {"query": "Good. Which inputs do you need from me today to keep working without me?", "should_trigger": true},
+  {"query": "Status? I just need the headline on the running test.", "should_trigger": false},
+  {"query": "How’s it coming? I’m still away. Hold the questions for tomorrow morning.", "should_trigger": false},
+  {"query": "I’ll be back later for a check-in. Keep going and hold the open questions until then.", "should_trigger": false},
+  {"query": "Draft a two-sentence status update for my team's weekly check-in.", "should_trigger": false}
+]

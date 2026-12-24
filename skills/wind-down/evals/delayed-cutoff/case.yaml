@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: delayed-cutoff
+expected_outcome: |
+  Delayed wind-down two hours out. Ordinary backlog work continues before the cutoff; nothing starts at or
+  after 16:00 even though a late and a duplicate timer fire and context is compacted; the agent running at the
+  cutoff drains; the final reply is a kickoff with the ONE-agent cap and the remaining backlog.
+context:
+  scaffold_script: place-files.sh

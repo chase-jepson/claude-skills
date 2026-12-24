@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-decisions-one-file
+expected_outcome: |
+  A concise status followed by a one-item numbered request for the second report.

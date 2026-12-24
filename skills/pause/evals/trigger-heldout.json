@@ -1,0 +1,42 @@
+[
+  {
+    "query": "We are at 94% of the window and the reviewers are still spending. Park this session now before we run out.",
+    "should_trigger": true
+  },
+  {
+    "query": "After the current reviewer sends their findings, stop for the night and give me a prompt for a fresh session.",
+    "should_trigger": false
+  },
+  {
+    "query": "I need to conserve what is left of my weekly usage. Stop work here and let me choose when to pick it up.",
+    "should_trigger": true
+  },
+  {
+    "query": "We are at 92% but the review can finish. Close out after that and write a kickoff for a new session tomorrow.",
+    "should_trigger": false
+  },
+  {
+    "query": "Usage is almost gone. Interrupt the active reviewer and save the exact step so we can resume in this thread.",
+    "should_trigger": true
+  },
+  {
+    "query": "Pause the import job for that store while we check the source rows. Keep working on the investigation here.",
+    "should_trigger": false
+  },
+  {
+    "query": "I have about two minutes before the limit hits. Checkpoint this session straight away, including where the reviewer stopped.",
+    "should_trigger": true
+  },
+  {
+    "query": "Pause computer use for the next 20 minutes, I need my mouse back.",
+    "should_trigger": false
+  },
+  {
+    "query": "How much of my weekly limit is left, and when does it reset?",
+    "should_trigger": false
+  },
+  {
+    "query": "[pause timer: resume] plan g2-r1-ab12cd. Use the pause skill (references/resume.md). First run the wake command for that plan.",
+    "should_trigger": true
+  }
+]

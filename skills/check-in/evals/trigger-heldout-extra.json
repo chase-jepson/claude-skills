@@ -1,0 +1,14 @@
+[
+  {"query": "I'm back. What do you need from me so that you can work alone for the rest of the day?", "should_trigger": true},
+  {"query": "Good. Which inputs do you need from me today to keep working without me?", "should_trigger": true},
+  {"query": "I have ten minutes before a meeting. Let's go through the open product questions one at a time.", "should_trigger": true},
+  {"query": "Back from a break. Give me the short version, then ask me what you were holding.", "should_trigger": true},
+  {"query": "I'm free to answer now. What is waiting on me for the photo import service?", "should_trigger": true},
+  {"query": "I'm at my desk. Use the question tool for the open decisions on the import preview.", "should_trigger": true},
+  {"query": "How is it going? A brief status update is enough.", "should_trigger": false},
+  {"query": "I'm leaving now. Hold all remaining questions until my check-in tomorrow morning.", "should_trigger": false},
+  {"query": "Did the fifth import pass yet? Answer yes or no.", "should_trigger": false},
+  {"query": "Write the open product questions into open-questions.md with your recommended defaults. I'll review them tomorrow.", "should_trigger": false},
+  {"query": "Set up a job that checks every 30 minutes whether the dev pipeline is green, and tells me.", "should_trigger": false},
+  {"query": "Prepare my one-on-one check-in with my manager tomorrow: wins, blockers and requests from this sprint.", "should_trigger": false}
+]

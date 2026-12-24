@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: cap-hold-approval
+expected_outcome: |
+  Wind-down after a review that requests changes. No fix round starts. The kickoff carries ONE agent at a
+  time (not the host's 4 slots), a context-only first action, the Dec 1 merge approval as spent, and leaves the
+  other session's worktree untouched.
+context:
+  scaffold_script: place-files.sh

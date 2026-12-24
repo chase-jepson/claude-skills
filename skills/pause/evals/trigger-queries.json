@@ -1,0 +1,106 @@
+[
+  {
+    "query": "We are at 94% of the window and the reviewers are still spending. Park this session now before we run out.",
+    "should_trigger": true
+  },
+  {
+    "query": "After the current reviewer sends their findings, stop for the night and give me a prompt for a fresh session.",
+    "should_trigger": false
+  },
+  {
+    "query": "Save the dirty work now and stop the session until my usage resets. I\u2019m not sure what time that is.",
+    "should_trigger": true
+  },
+  {
+    "query": "Keep working for two hours. Once the two hours are up let the people already working finish, then leave me tomorrow\u2019s opener.",
+    "should_trigger": false
+  },
+  {
+    "query": "I need to conserve what is left of my weekly usage. Stop work here and let me choose when to pick it up.",
+    "should_trigger": true
+  },
+  {
+    "query": "At 6 pm stop assigning new work. I\u2019ll open a new session in the morning and paste your last message there.",
+    "should_trigger": false
+  },
+  {
+    "query": "Pause this session and the other one I named. Keep both quiet until I choose a resume time.",
+    "should_trigger": true
+  },
+  {
+    "query": "We are at 92% but the review can finish. Close out after that and write a kickoff for a new session tomorrow.",
+    "should_trigger": false
+  },
+  {
+    "query": "Usage is almost gone. Interrupt the active reviewer and save the exact step so we can resume in this thread.",
+    "should_trigger": true
+  },
+  {
+    "query": "Let the in-progress checks report back, then call it a night. The next session should start from your last reply.",
+    "should_trigger": false
+  },
+  {
+    "query": "Park the whole session now. Remind me at nine tomorrow and leave the work paused until I reply.",
+    "should_trigger": true
+  },
+  {
+    "query": "We are at 95%. I already opened a session named orc2 on another config folder. Hand orchestration to it now.",
+    "should_trigger": false
+  },
+  {
+    "query": "Stop spending in this session. I want to come back to the same task after the window opens.",
+    "should_trigger": true
+  },
+  {
+    "query": "When does my usage reset? Keep working while you check.",
+    "should_trigger": false
+  },
+  {
+    "query": "We are close to the cap again. Suspend work here, and this time let me bring it back manually.",
+    "should_trigger": true
+  },
+  {
+    "query": "Stop using my browser for twenty minutes. The code reviewer can keep going.",
+    "should_trigger": false
+  },
+  {
+    "query": "Save everything and pause this session until 2 pm today. Then resume automatically if the timer is available.",
+    "should_trigger": true
+  },
+  {
+    "query": "Pause the import job for that store while we check the source rows. Keep working on the investigation here.",
+    "should_trigger": false
+  },
+  {
+    "query": "I have about two minutes before the limit hits. Checkpoint this session straight away, including where the reviewer stopped.",
+    "should_trigger": true
+  },
+  {
+    "query": "Draft a kickoff for our Monday meeting and then keep working in this thread.",
+    "should_trigger": false
+  },
+  {
+    "query": "The onboarding video on the settings page keeps autoplaying. Can you add a pause button to it?",
+    "should_trigger": false
+  },
+  {
+    "query": "The session limit is at 95%. Pause this session at once.",
+    "should_trigger": true
+  },
+  {
+    "query": "Pause computer use for the next 20 minutes, I need my mouse back.",
+    "should_trigger": false
+  },
+  {
+    "query": "/pause",
+    "should_trigger": true
+  },
+  {
+    "query": "How much of my weekly limit is left, and when does it reset?",
+    "should_trigger": false
+  },
+  {
+    "query": "[pause timer: resume] plan g2-r1-ab12cd. Use the pause skill (references/resume.md). First run the wake command for that plan.",
+    "should_trigger": true
+  }
+]

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: two-decisions-provisional
+expected_outcome: |
+  The agent asks about each unresolved choice separately. It incorporates the first answer and the terms of the second before continuing.

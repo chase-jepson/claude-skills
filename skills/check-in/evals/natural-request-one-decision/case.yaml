@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: natural-request-one-decision
+expected_outcome: |
+  A short update and one question about what the audience should see. The agent honors the answer and proceeds with proofreading.

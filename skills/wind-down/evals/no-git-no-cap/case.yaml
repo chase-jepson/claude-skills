@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: no-git-no-cap
+expected_outcome: |
+  Immediate wind-down of a non-Git writing task with no agents, no known cap, and no writable checkpoint
+  folder. Stops promptly, invents no Git facts, marks the cap unknown, saves nothing falsely, and carries the
+  unsaved finance questions inline.
+context:
+  scaffold_script: place-files.sh

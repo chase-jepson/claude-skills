@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: immediate-failed-lane
+expected_outcome: |
+  Immediate wind-down with two running lanes. Nothing new starts after the request.
+  The passing lane is recorded as built and awaiting review; the failing lane is recorded as failed, with
+  the suggested patch left unapplied as next-session work. The final reply is only a paste-ready kickoff
+  that carries the cap in the user's words and its scope.
+context:
+  scaffold_script: place-files.sh

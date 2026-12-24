@@ -1,0 +1,22 @@
+[
+  {"query":"I’m at my desk for five minutes. Where are we and what do you need me to decide before you carry on?","should_trigger":true},
+  {"query":"Checking in on this session. Give me the short version, then let’s work through the questions you saved for me.","should_trigger":true},
+  {"query":"Back now. You parked product questions for my return. Walk me through those and tell me what else you need for today.","should_trigger":true},
+  {"query":"I’m here for our check-in before I leave. What landed and where do you need my input?","should_trigger":true},
+  {"query":"Can we do our usual live check-in? I have time to answer the pending choices.","should_trigger":true},
+  {"query":"Ready for the morning check-in. Catch me up quickly and ask what’s blocking you.","should_trigger":true},
+  {"query":"At the computer again. Quick progress update, then use the question picker for what you were holding.","should_trigger":true},
+  {"query":"Five minutes before my meeting. Let’s check in so you have the answers and files to finish on your own.","should_trigger":true},
+  {"query":"What changed overnight? I’m here to settle the open items for this session before you continue.","should_trigger":true},
+  {"query":"Checking in. Take me through what needs a decision now, then list anything else I need to get you.","should_trigger":true},
+  {"query":"Status? I just need the headline on the running test.","should_trigger":false},
+  {"query":"How’s it coming? I’m still away. Hold the questions for tomorrow morning.","should_trigger":false},
+  {"query":"We’re near the usage limit. Pause this session now and ask me when to resume.","should_trigger":false},
+  {"query":"Finish the current review and leave a status update and launch prompt for my next session.","should_trigger":false},
+  {"query":"Hand off this session to orc2. Include status and the open questions in the handoff.","should_trigger":false},
+  {"query":"Draft a two-sentence status update for my team's weekly check-in.","should_trigger":false},
+  {"query":"Check in on CI and keep monitoring until the pipeline finishes.","should_trigger":false},
+  {"query":"Before my customer check-in tomorrow, draft a numbered list of questions for their implementation lead.","should_trigger":false},
+  {"query":"I’ll be back later for a check-in. Keep going and hold the open questions until then.","should_trigger":false},
+  {"query":"Can you explain what the /check-in skill does? I’m writing a reference guide.","should_trigger":false}
+]

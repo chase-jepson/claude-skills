@@ -1,0 +1,46 @@
+[
+  {
+    "query": "I'm tired. Let the reviewer finish, then stop. I'll continue in the morning.",
+    "should_trigger": true
+  },
+  {
+    "query": "Once this agent is done, stop for the day. End with a status update and a prompt that I can paste into a new session tomorrow.",
+    "should_trigger": true
+  },
+  {
+    "query": "Keep going until 2 am, then stop and leave me a launch prompt for a new session. Save product questions for the morning.",
+    "should_trigger": true
+  },
+  {
+    "query": "/wind-down in 90 min",
+    "should_trigger": true
+  },
+  {
+    "query": "This is the last lane today. When the fixer reports, write the current state as a prompt for a Codex session tomorrow. Do not start the recheck.",
+    "should_trigger": true
+  },
+  {
+    "query": "Rotate to orc2 when this subagent finishes.",
+    "should_trigger": false
+  },
+  {
+    "query": "/pause until my session limit resets",
+    "should_trigger": false
+  },
+  {
+    "query": "Give me a short status update on the lanes, then keep going.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a handoff doc for a teammate explaining how the import script works and how to run it.",
+    "should_trigger": false
+  },
+  {
+    "query": "We are winding down the old web shop next month. Which settings must change before it closes?",
+    "should_trigger": false
+  },
+  {
+    "query": "Set a timer for two hours, then tell the other sessions to continue.",
+    "should_trigger": false
+  }
+]
