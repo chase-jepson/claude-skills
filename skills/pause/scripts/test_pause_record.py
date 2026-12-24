@@ -115,13 +115,14 @@ class PauseRecordTest(unittest.TestCase):
 
     # ---- location and content -----------------------------------------------------------
 
-    def test_begin_writes_record_outside_repo_and_config_with_dirty_snapshot(self) -> None:
+    def test_begin_writes_record_in_the_ignored_project_folder_with_dirty_snapshot(self) -> None:
         out = self.begin()
         record = Path(out["record"])
         self.assertTrue(record.is_file())
         self.assertEqual(record.name, "pause-sess-A.md")
-        self.assertTrue(str(record).startswith(str(self.box.home / "Documents" / "claude-handoffs" / "demo-repo-")))
-        self.assertNotIn(str(self.box.repo), str(record))
+        self.assertEqual(os.path.realpath(record.parent), os.path.realpath(self.box.repo / ".handoffs"))
+        self.assertEqual(list((self.box.home / "Documents").iterdir()), [])
+        self.assertEqual(out.get("warnings", []), [])
         text = record.read_text()
         self.assertIn("app.py", text)
         self.assertIn("new_file.py", text)
@@ -174,7 +175,8 @@ class PauseRecordTest(unittest.TestCase):
 
     def test_default_location_saves_even_when_home_is_a_git_repo(self) -> None:
         subprocess.run(["git", "init", "-q", str(self.box.home)], check=True, env=self.box.env)
-        out = self.begin()
+        out = self.begin(cwd=self.box.home)  # home itself is no project: the record goes to ~/.local/state
+        self.assertIn(os.path.join(".local", "state"), out["record"])
         self.assertTrue(Path(out["record"]).is_file())
         self.assertTrue(any("not ignored" in w for w in out["warnings"]), out["warnings"])
         code, out = self.box.run("begin", "--dir", str(self.box.home / "notes"))  # a chosen folder stays strict
@@ -225,15 +227,16 @@ class PauseRecordTest(unittest.TestCase):
         self.assertEqual(again["generation"], 2)
 
     def test_unwritable_location_fails_cleanly(self) -> None:
-        locked_docs = self.box.home / "Documents"
-        locked_docs.chmod(stat.S_IRUSR | stat.S_IXUSR)
+        locked = self.box.repo / ".handoffs"
+        locked.mkdir()
+        locked.chmod(stat.S_IRUSR | stat.S_IXUSR)
         try:
             code, out = self.box.run("begin")
         finally:
-            locked_docs.chmod(stat.S_IRWXU)
+            locked.chmod(stat.S_IRWXU)
         self.assertEqual(code, 1, out)
         self.assertIn("No durable file was saved", out["error"])
-        self.assertEqual(list((self.box.home / "Documents").rglob("pause-*")), [])
+        self.assertEqual(list(self.box.repo.rglob("pause-*")), [])
 
     def test_damaged_record_is_not_overwritten(self) -> None:
         record = Path(self.begin()["record"])

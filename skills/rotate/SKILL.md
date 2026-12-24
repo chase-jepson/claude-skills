@@ -80,9 +80,10 @@ newer rule from the user also beats an older one written in a note or a project 
   "Cleanup only the user can run" instead.
 - **Never find processes with `pgrep -f` and a short pattern.** It can match unrelated apps. Use the
   exact listings in step 3, and check a process's cwd and args before you stop it.
-- **Handoff and state files go where nothing syncs or commits them:** a folder that
-  `git check-ignore` confirms is ignored, or `~/Documents/claude-handoffs/`. Never inside a Claude
-  config folder (`~/.claude*`). Handoffs can name customers.
+- **Handoff and state files always go in the project's own `.handoffs/` folder**, never in
+  `~/Documents` and never inside a Claude config folder (`~/.claude*`). Handoffs can name
+  customers, so create it only with `FS --handoff-dir <root>`: that adds the `.gitignore` that
+  keeps the whole folder out of git.
 - **No standalone `sleep`.** The harness blocks it. Wait with CronCreate (`recurring: false`),
   `notify_when_idle`, or by doing the next step first.
 
@@ -196,11 +197,9 @@ HH:MM" and add disk facts only:
 
 ### 4. Write the handoff, the state file, and the rotation notes
 
-- **Where the handoff goes:** the location in the rotation notes, if it passed the Step 0 check.
-  Otherwise run `FS --handoff-search <root>`. It returns the newest handoff files that git ignores
-  and that are not tracked in any worktree, so follow their pattern. With none (exit 3) or no git
-  (exit 6), use the folder of the `fallback` path from `FS --notes`:
-  `~/Documents/claude-handoffs/<project folder name>-<hash>/<YYYY-MM-DD-HHMM>-<from>-to-<to>.md`.
+- **Where the handoff goes:** run `FS --handoff-dir <root>`. It creates `<project>/.handoffs/` if
+  needed and prints it. Write `<that folder>/<YYYY-MM-DD-HHMM>-<from>-to-<to>.md`. If the rotation
+  notes name another place, correct that line. `FS --handoff-search <root>` finds older handoffs.
 - Keep the state file next to the handoff: `rotation-state-<from>-to-<to>.md`. Reuse the same
   authoritative state path and lock for subsequent transfers of this work, so an earlier
   acceptance cannot keep granting ownership. Log the previous transfer. Fill in both
@@ -223,7 +222,7 @@ HH:MM" and add disk facts only:
   Reflect acceptance or cancellation only after verifying the update in the state file.
 - **Rotation notes (once per rotation, before step 5):**
   - Path: `write_path` from `FS --notes`. It is your own project memory when that folder exists,
-    and a `~/Documents/claude-handoffs/` file otherwise.
+    and a file in the project's `.handoffs/` otherwise.
   - New file: copy `rotation-notes-template.md`. Existing file: change only the lines that are new
     or wrong, with Edit. Never rewrite the whole file. Another session may have added a line.
   - One fact per line, ending "(verified <YYYY-MM-DD> by <session name>)". Paths relative to the
@@ -418,7 +417,7 @@ rotation, report an unsuccessful advance lookup now and start the retry window w
 ## Files
 
 - `scripts/find-session.py`: every lookup the skill needs. Modes: `<name>` (first lookup),
-  `--session-id <id>` (every later check), `--notes <root>`, `--handoff-search <root>`,
+  `--session-id <id>` (every later check), `--notes <root>`, `--handoff-dir <root>`, `--handoff-search <root>`,
   `--self-check`. Exit codes: 0 found/ok, 1 error, 2 bad arguments, 3 not found, 4 no registry,
   5 self-check failed, 6 no git, 7 ambiguous notes folder. Prints JSON.
   Tests: `cd scripts && python3 -m unittest test_find_session -v`.

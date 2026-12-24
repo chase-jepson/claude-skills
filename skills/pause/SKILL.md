@@ -34,8 +34,8 @@ It prints JSON.
 
 ### 1. Freeze, then save — your first action
 
-Run `pause_record.py begin` from the project folder. It writes this session's record outside the
-repo (default `~/Documents/claude-handoffs/<project>-<hash>/pause-<session id>.md`), snapshots git
+Run `pause_record.py begin` from the project folder. It writes this session's record in the
+project's git-ignored handoff folder (`<project>/.handoffs/pause-<session id>.md`), snapshots git
 state, raises the pause generation, and marks any earlier resume plan superseded. A timer from an
 earlier pause can then fire, but it cannot resume work.
 

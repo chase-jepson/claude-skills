@@ -185,7 +185,7 @@ class Gate(Base):
         self.assertIn("could not record", out["warning"])
 
     def test_no_durable_folder_still_gives_a_working_gate(self) -> None:
-        for locked in (self.home / "Documents", self.tmp / "state"):
+        for locked in (self.project / ".handoffs", self.tmp / "state"):
             locked.mkdir()
             locked.chmod(stat.S_IRUSR | stat.S_IXUSR)
         self.env["XDG_STATE_HOME"] = str(self.tmp / "state")
@@ -233,24 +233,27 @@ class Folders(Base):
         git(self.project, "add", ".")
         git(self.project, "commit", "-q", "-m", "init")
 
-    def test_non_git_uses_documents_fallback(self) -> None:
+    def test_non_git_uses_the_project_folder(self) -> None:
         code, out = self.run_cmd("where", "--project-root", str(self.project))
         self.assertEqual(code, 0)
-        self.assertEqual(out["kind"], "documents-fallback")
-        self.assertTrue(out["folder"].startswith(str(self.home.resolve() / "Documents" / "claude-handoffs")))
+        self.assertEqual(out["kind"], "project-handoffs")
+        self.assertEqual(out["folder"], str(self.project.resolve() / ".handoffs"))
 
-    def test_git_prefers_existing_ignored_handoff_folder_over_tracked_docs(self) -> None:
+    def test_a_run_in_the_project_folder_never_shows_in_git(self) -> None:
         self.make_repo()
         (self.project / ".notes").mkdir()
         (self.project / ".notes" / "next-session-handoff.md").write_text("old\n")
-        code, out = self.run_cmd("where", "--project-root", str(self.project))
-        self.assertEqual((code, out["kind"]), (0, "existing-ignored-handoff-folder"))
-        self.assertEqual(out["folder"], str((self.project / ".notes").resolve()))
+        code, armed = self.arm("--now")
+        self.assertEqual((code, armed["folder_kind"]), (0, "project-handoffs"))
+        self.assertTrue(armed["state"].startswith(str(self.project.resolve() / ".handoffs")))
+        shown = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=self.project,
+                               capture_output=True, text=True, check=True).stdout
+        self.assertEqual(shown, "")
 
     def test_tracked_or_unignored_folder_is_rejected(self) -> None:
         self.make_repo()
         code, out = self.run_cmd("where", "--project-root", str(self.project), "--dir", str(self.project / "docs"))
-        self.assertEqual(out["kind"], "documents-fallback")
+        self.assertEqual(out["kind"], "project-handoffs")
         self.assertIn("not all ignored", out["rejected"][0]["problem"])
 
     def test_folder_whose_run_files_are_not_all_ignored_is_rejected(self) -> None:
@@ -260,8 +263,8 @@ class Folders(Base):
         (self.project / "notes" / "next-session-handoff.md").write_text("old\n")
         git(self.project, "add", ".gitignore")
         git(self.project, "commit", "-q", "-m", "init")
-        code, out = self.run_cmd("where", "--project-root", str(self.project))
-        self.assertEqual(out["kind"], "documents-fallback")
+        code, out = self.run_cmd("where", "--project-root", str(self.project), "--dir", str(self.project / "notes"))
+        self.assertEqual(out["kind"], "project-handoffs")
         self.assertIn("not all ignored", out["rejected"][0]["problem"])
 
     def test_config_folder_reached_through_a_symlink_is_refused(self) -> None:
@@ -275,7 +278,7 @@ class Folders(Base):
     def test_where_writes_nothing(self) -> None:
         code, out = self.run_cmd("where", "--project-root", str(self.project))
         self.assertEqual(code, 0)
-        self.assertFalse((self.home / "Documents").exists())
+        self.assertFalse((self.project / ".handoffs").exists())
 
     def test_config_folders_are_refused(self) -> None:
         for name in (".claude", ".claude-second", ".codex"):
@@ -292,8 +295,8 @@ class Folders(Base):
         code, out = self.run_cmd("where", "--project-root", str(self.project), "--dir", str(custom / "x"))
         self.assertIn("config folder", out["rejected"][0]["problem"])
 
-    def test_unwritable_documents_falls_back_then_reports_nowhere(self) -> None:
-        docs = self.home / "Documents"
+    def test_unwritable_project_folder_falls_back_then_reports_nowhere(self) -> None:
+        docs = self.project / ".handoffs"
         docs.mkdir()
         docs.chmod(stat.S_IRUSR | stat.S_IXUSR)
         code, out = self.run_cmd("where", "--project-root", str(self.project))

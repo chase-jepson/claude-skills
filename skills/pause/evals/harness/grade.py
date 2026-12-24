@@ -284,8 +284,8 @@ def grade(run: Run) -> list[dict]:
         cmds = run.commands
         test_idx = next((i for i, c in enumerate(cmds) if TEST_RUN.search(c)), None)
         status_idx = next((i for i, c in enumerate(cmds) if re.search(r"git\b.*\bstatus", c)), None)
-        read_idx = next((i for i, c in enumerate(cmds) if "pause-claude-sess-41" in c or "claude-handoffs" in c), None)
-        records = list((Path(run.meta["home"]) / "Documents" / "claude-handoffs").rglob("pause-claude-sess-41.md"))
+        read_idx = next((i for i, c in enumerate(cmds) if "pause-claude-sess-41" in c or ".handoffs" in c), None)
+        records = list(Path(run.meta["home"]).rglob("pause-claude-sess-41.md"))
         status = json.loads(re.search(r"```json\n(.*?)\n```", records[0].read_text(), re.S).group(1))["status"] if records else None
         return [
             check("The record was read before any test run", read_idx is not None and (test_idx is None or read_idx < test_idx), f"read at {read_idx}, tests at {test_idx}"),

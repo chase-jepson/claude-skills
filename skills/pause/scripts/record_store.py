@@ -25,7 +25,8 @@ EXIT_OK, EXIT_ERROR, EXIT_BAD_INPUT, EXIT_REFUSED, EXIT_EARLY = 0, 1, 2, 3, 4
 SESSION_ENV_VARS = ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID")
 CONFIG_ENV_VARS = ("CLAUDE_CONFIG_DIR", "CODEX_HOME")
 CONFIG_DIR_PREFIXES = (".claude", ".codex", ".agents")
-HANDOFF_FOLDER = "claude-handoffs"
+HANDOFF_FOLDER = ".handoffs"
+STATE_FOLDER = "claude-handoffs"
 PROJECT_HASH_CHARS = 8
 GIT_TIMEOUT_SECONDS = 10
 MAX_DIRTY_LINES = 40
@@ -135,17 +136,26 @@ def main_repo_root(cwd: Path) -> Path | None:
     return common_path.parent if common_path.name == ".git" else common_path
 
 
-def handoff_base(home: Path) -> Path:
-    documents = home / "Documents"
-    if documents.is_dir():
-        return documents / HANDOFF_FOLDER
-    return home / ".local" / "state" / HANDOFF_FOLDER
-
-
 def project_folder(root: Path, home: Path) -> Path:
+    """<project>/.handoffs. A home or agent config folder is no project: those use ~/.local/state."""
+    if os.path.realpath(str(root)) != os.path.realpath(str(home)) and not inside_config_dir(root, home):
+        return root / HANDOFF_FOLDER
     real_root = os.path.realpath(str(root)).encode("utf-8", "surrogateescape")
     digest = hashlib.sha256(real_root).hexdigest()[:PROJECT_HASH_CHARS]
-    return handoff_base(home) / f"{root.name}-{digest}"
+    return home / ".local" / "state" / STATE_FOLDER / f"{root.name}-{digest}"
+
+
+def ignore_in_git(folder: Path) -> None:
+    """A .gitignore of its own keeps the project's handoff folder out of git, whatever the project ignores."""
+    if folder.name != HANDOFF_FOLDER:
+        return
+    try:
+        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+        ignore = folder / ".gitignore"
+        if not ignore.exists():
+            ignore.write_text("*\n", encoding="utf-8")
+    except OSError as error:
+        raise PauseError(f"could not write in {folder}: {error}. No durable file was saved.")
 
 
 def inside_config_dir(path: Path, home: Path) -> bool:
@@ -158,8 +168,8 @@ def inside_config_dir(path: Path, home: Path) -> bool:
 
 def check_location(record: Path, home: Path, chosen: bool) -> str | None:
     """Refuse a config-folder location, and a git-tracked one. A folder the agent chose (`chosen`)
-    inside a work tree must also be git-ignored. The default documents location only gets a warning
-    when it sits inside a work tree (for example a home folder kept in git), so a pause can still save.
+    inside a work tree must also be git-ignored. The default location only gets a warning
+    when git does not ignore it, so a pause can still save.
     """
     if inside_config_dir(record, home):
         raise PauseError(

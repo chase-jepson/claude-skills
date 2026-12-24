@@ -68,6 +68,8 @@ GIT_EXIT_NO_MATCH = 1  # `ls-files --error-unmatch`: the file is not tracked. 12
 NOTES_FILE = "rotation-notes.md"
 SLUG_MAX_CHARS = 200  # The CLI cuts longer project folder names here and adds a suffix.
 FALLBACK_HASH_CHARS = 8
+HANDOFF_DIR = ".handoffs"
+CONFIG_DIR_PREFIXES = (".claude", ".codex", ".agents")
 HANDOFF_MAX_DEPTH = 5  # Same meaning as `find -maxdepth 5`: a file directly in the root is depth 1.
 HANDOFF_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
 HANDOFF_MAX_RESULTS = 3
@@ -458,11 +460,29 @@ def _matching_folders(projects_dir: Path, slug: str) -> list[Path]:
     return sorted(path for path in entries if _folder_matches(path.name, slug))
 
 
-def fallback_notes_path(root: str, home: Path) -> Path:
-    """~/Documents/claude-handoffs/<root name>-<8 hex of sha256(realpath root)>/rotation-notes.md"""
+def handoff_dir(root: str, home: Path) -> Path:
+    """<project>/.handoffs. A home or agent config folder is no project: those use ~/.local/state."""
+    real, real_home = Path(os.path.realpath(root)), Path(os.path.realpath(home))
+    is_config = real_home in real.parents and real.relative_to(real_home).parts[0].startswith(CONFIG_DIR_PREFIXES)
+    if real != real_home and not is_config:
+        return Path(root) / HANDOFF_DIR
     real_root = os.path.realpath(root).encode("utf-8", "surrogateescape")
     digest = hashlib.sha256(real_root).hexdigest()[:FALLBACK_HASH_CHARS]
-    return home / "Documents" / "claude-handoffs" / f"{Path(root).name}-{digest}" / NOTES_FILE
+    return home / ".local" / "state" / "claude-handoffs" / f"{Path(root).name}-{digest}"
+
+
+def make_handoff_dir(root: str, home: Path, git: GitRunner) -> Path:
+    """Create the folder. Its own .gitignore ignores everything in it, so no project setting is needed."""
+    folder = handoff_dir(git_root_of(root, git) or root, home)
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    ignore = folder / ".gitignore"
+    if not ignore.exists():
+        ignore.write_text("*\n")
+    return folder
+
+
+def fallback_notes_path(root: str, home: Path) -> Path:
+    return handoff_dir(root, home) / NOTES_FILE
 
 
 def _write_path(own_config_dir: Path, slug: str, fallback: Path) -> str:
@@ -690,6 +710,7 @@ def _build_parser() -> argparse.ArgumentParser:
     modes.add_argument("name", nargs="?", help="Session name, e.g. orc or orc-2 (first lookup)")
     modes.add_argument("--session-id", help="Check one known session by its sessionId (every later check)")
     modes.add_argument("--notes", metavar="PROJECT_ROOT", help="Where to read and write rotation-notes.md")
+    modes.add_argument("--handoff-dir", metavar="PROJECT_ROOT", help="Create and print the project's handoff folder")
     modes.add_argument("--handoff-search", metavar="PROJECT_ROOT", help="Recent handoff files git will not commit")
     modes.add_argument("--self-check", action="store_true", help="Check that this session can join a rotation")
     parser.add_argument("--project-dir", default=os.getcwd(), help="Project folder for a name lookup (default: cwd)")
@@ -762,6 +783,14 @@ def main(argv: list[str] | None = None) -> int:
         _print(result)
         exit_codes = {"found": EXIT_FOUND, "ambiguous": EXIT_AMBIGUOUS}
         return exit_codes.get(result["result"], EXIT_NOT_FOUND)
+
+    if args.handoff_dir is not None:
+        root = _absolute_root(parser, args.handoff_dir)
+        if not os.path.isdir(root):
+            parser.error(f"the project root {root} is not a folder")
+        folder = make_handoff_dir(root, home, real_git)
+        _print({"result": "found", "folder": str(folder)})
+        return EXIT_FOUND
 
     if args.handoff_search is not None:
         root = _absolute_root(parser, args.handoff_search)

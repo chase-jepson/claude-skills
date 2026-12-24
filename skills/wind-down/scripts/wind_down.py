@@ -40,6 +40,7 @@ SCHEMA = 2
 PHASES = ["scheduled", "draining", "checkpointed", "stopped"]
 ENDED = {"stopped", "cancelled"}
 RUN_PREFIX = "wind-down-"
+HANDOFF_DIR = ".handoffs"  # in the project; its own .gitignore keeps it out of git
 HASH_CHARS = 8
 SEARCH_DEPTH = 4
 GIT_CHUNK = 200
@@ -256,6 +257,21 @@ def config_problem(path: Path) -> str | None:
     return None
 
 
+def ignores_itself(folder: Path, create: bool) -> bool:
+    """The project's own handoff folder brings its .gitignore. True when that file is, or will be, new."""
+    ignore = folder / ".gitignore"
+    if folder.name != HANDOFF_DIR or ignore.exists():
+        return False
+    if create:
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            ignore.write_text("*\n")
+        except OSError:
+            pass  # folder_problem reports it as not writable
+        return not ignore.exists()
+    return True
+
+
 def folder_problem(folder: Path, create: bool) -> str | None:
     """Why this folder cannot hold wind-down runs, or None. Writes nothing unless create=True."""
     written = Path(os.path.abspath(folder.expanduser()))
@@ -267,7 +283,7 @@ def folder_problem(folder: Path, create: bool) -> str | None:
     if top:
         rel_dir = os.path.relpath(resolved, top)
         probes = [os.path.normpath(os.path.join(rel_dir, probe)) for probe in RUN_PROBES]
-        if not set(probes) <= ignored_paths(top, probes):
+        if not ignores_itself(resolved, create) and not set(probes) <= ignored_paths(top, probes):
             return f"inside the git repo {top} but the files a run writes there are not all ignored; they could be committed"
         if tracked_paths(top, [rel_dir]) and rel_dir != ".":
             return f"git tracks files in {rel_dir}; a handoff there could be committed"
@@ -328,9 +344,10 @@ def candidate_dirs(root: Path, is_git: bool, explicit: str | None) -> list[tuple
     out: list[tuple[str, Path]] = []
     if explicit:
         out.append(("given", Path(explicit).expanduser()))
+    if os.path.realpath(root) != os.path.realpath(home):
+        out.append(("project-handoffs", root / HANDOFF_DIR))
     if is_git:
         out.extend(("existing-ignored-handoff-folder", d) for d in existing_handoff_dirs(root))
-    out.append(("documents-fallback", home / "Documents" / "claude-handoffs" / project_key(root)))
     state_home = Path(os.environ.get("XDG_STATE_HOME") or home / ".local" / "state")
     out.append(("local-state-fallback", state_home / "wind-down" / project_key(root)))
     return out

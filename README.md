@@ -81,7 +81,7 @@ You get a table of the lessons that were moved, kept or dropped, and proposals f
 
 ## What the skills write
 
-- `rotate`, `wind-down` and `pause` save handoff files and records on your computer. The place is a folder in the project that Git ignores, or `~/Documents/claude-handoffs/`. If `~/Documents` is missing, `wind-down` creates it, and `pause` uses `~/.local/state/claude-handoffs/`. `pause` also leaves a small `.lock` file next to each record. These files can name your projects and customers, so don't commit them.
+- `rotate`, `wind-down` and `pause` save handoff files and records on your computer. They go in a `.handoffs/` folder in your project. The skill creates it with its own `.gitignore`, so Git leaves the whole folder out. In your home folder or an agent's config folder, which are no projects, they go in `~/.local/state/` instead. `pause` also leaves a small `.lock` file next to each record. These files can name your projects and customers, so keep that `.gitignore`.
 - `rotate` can also keep a short notes file in the project's Claude memory folder.
 - `skill-retro` reads your local Claude and Codex session logs to count how often each skill runs. It sends nothing anywhere. If you use other config folders than the ones at the top of `skill_usage.py`, change them there.
 - Each skill has a `LEARNINGS.md`. The skill adds a line when a run teaches it something, so check that file before you share your copy.

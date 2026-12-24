@@ -58,8 +58,8 @@ tool that is not in your tool list.
   the host has none, or it only fires while the session is open, say so in that same reply. The
   timer only wakes you to run `check`. A late, early, or duplicate wakeup changes nothing: `check`
   is idempotent and freezes admission at the cutoff instant, not at the wakeup.
-- `arm` picks the checkpoint folder (an ignored, untracked handoff folder the project already
-  uses, else `~/Documents/claude-handoffs/<project>-<hash>/`; never a config folder). If the
+- `arm` picks the checkpoint folder: the project's own `.handoffs/`, which it creates and keeps out
+  of git (never `~/Documents`, never a config folder). If the
   project rules or the user name a folder, pass `--dir`. Each session gets its own run. Put the
   printed `state` path in your task list so a compaction keeps it; if it is lost anyway,
   `status --project-root <root>` lists the project's runs with their session ids.

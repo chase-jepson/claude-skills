@@ -1,6 +1,5 @@
 """Tests for find-session.py. Run: python3 -m unittest test_find_session -v"""
 
-import hashlib
 import importlib.util
 import json
 import os
@@ -420,18 +419,40 @@ class NotesTests(unittest.TestCase):
         self.assertEqual(result["result"], "not_found")
         self.assertEqual(result["write_path"], str(notes_file(self.home / ".claude-second", "-srv-app")))
 
-    def test_write_path_falls_back_to_hashed_documents_folder(self):
+    def test_write_path_falls_back_to_the_project_folder(self):
         root = str(self.home / "work" / "app")
         Path(root).mkdir(parents=True)
-        (self.home / ".claude-second" / "projects" / fs.project_slug(root)).mkdir(parents=True)  # not own dir
-        digest = hashlib.sha256(os.path.realpath(root).encode()).hexdigest()[:8]
-        expected = self.home / "Documents" / "claude-handoffs" / f"app-{digest}" / "rotation-notes.md"
+        (self.home / ".claude-work" / "projects" / fs.project_slug(root)).mkdir(parents=True)  # not own dir
+        expected = Path(root) / ".handoffs" / "rotation-notes.md"
         result = find_notes(root, self.home)
         self.assertEqual((result["write_path"], result["fallback"]), (str(expected), str(expected)))
 
+    def test_handoff_dir_is_in_the_main_checkout_and_git_never_sees_it(self):
+        root = self.home / "work" / "app"
+        root.mkdir(parents=True)
+        git = lambda *args, cwd=root: subprocess.run(  # noqa: E731
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+            cwd=cwd, check=True, capture_output=True, text=True).stdout
+        git("init", "-q")
+        git("commit", "-q", "--allow-empty", "-m", "init")
+        lane = self.home / "work" / "lane"
+        git("worktree", "add", "-q", str(lane))
+        folder = fs.make_handoff_dir(str(lane), self.home, fs.real_git)
+        self.assertEqual(os.path.realpath(folder), os.path.realpath(root / ".handoffs"))
+        (folder / "2026-handoff.md").write_text("private")
+        self.assertEqual(git("status", "--porcelain", "--untracked-files=all"), "")
+        git("add", "-A")
+        self.assertEqual(git("ls-files"), "")
+
+    def test_home_and_config_folders_never_hold_handoffs(self):
+        for root in (self.home, self.home / ".claude", self.home / ".claude-work" / "x"):
+            folder = fs.handoff_dir(str(root), self.home)
+            self.assertTrue(str(folder).startswith(str(self.home / ".local" / "state")), folder)
+
     def test_fallback_file_is_read_too(self):
-        fallback = touch(fs.fallback_notes_path("/srv/app", self.home))
-        result = find_notes("/srv/app", self.home)
+        root = str(self.home / "work" / "app")
+        fallback = touch(fs.fallback_notes_path(root, self.home))
+        result = find_notes(root, self.home)
         self.assertEqual(result["read_paths"], [str(fallback)])
         self.assertIsNone(result["notes"][0]["configDir"])
 

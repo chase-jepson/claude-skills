@@ -48,6 +48,7 @@ from record_store import (  # noqa: E402
     RECOVERY_ONLY_KEYS,
     SCHEMA_VERSION,
     check_location,
+    ignore_in_git,
     config_label,
     detect_host,
     detect_session,
@@ -93,6 +94,8 @@ def resolve_record(args, home: Path, session: str | None) -> tuple[Path, Path, l
 def cmd_begin(args, home: Path) -> dict:
     session = detect_session(args.session)
     record, root, warnings = resolve_record(args, home, session)
+    if not args.dir and not getattr(args, "record", None):
+        ignore_in_git(record.parent)
     note = check_location(record, home, chosen=bool(args.dir))
     if note:
         warnings.append(note)
