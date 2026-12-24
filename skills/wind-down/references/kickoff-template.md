@@ -48,6 +48,8 @@ Rules in force:
 Open product questions (recommendations, not decisions):
 1. <question> — recommended: <...>
 
+Setup lessons: <N> in the checkpoint. Offer them at the user's next check-in. Apply none before a yes.   ← drop this line when there are none
+
 Before you change anything: recheck git status and HEAD in each worktree, who owns each worktree,
 the code-host state your first step depends on, and the rules the user gives you now. This prompt is
 a snapshot, not proof.

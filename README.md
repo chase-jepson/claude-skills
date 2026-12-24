@@ -7,8 +7,8 @@ I designed and directed these skills. Claude wrote most of the text and code.
 | Skill | What it does | Works in |
 |---|---|---|
 | [`rotate`](skills/rotate/SKILL.md) | Hands the lead role to another session that is already open. It keeps track of who owns each task, and tells you when the old session is safe to close. | Claude Code |
-| [`wind-down`](skills/wind-down/SKILL.md) | Lets running agents finish, starts nothing new after your cutoff, saves a checkpoint, and ends with a prompt for your next session. | Claude Code, Codex |
-| [`check-in`](skills/check-in/SKILL.md) | Gives a short update, asks open decisions one at a time, then lists anything else it needs from you. | Claude Code, Codex |
+| [`wind-down`](skills/wind-down/SKILL.md) | Lets running agents finish, starts nothing new after your cutoff, saves a checkpoint with up to three lessons about your setup, and ends with a prompt for your next session. | Claude Code, Codex |
+| [`check-in`](skills/check-in/SKILL.md) | Gives a short update, asks open decisions one at a time, then lists anything else it needs from you. It can also interview you about a new idea before anything is built. | Claude Code, Codex |
 | [`pause`](skills/pause/SKILL.md) | Freezes the work, saves a recovery record, and asks how to resume. A timer from an earlier pause cannot restart the work. | Claude Code, Codex |
 | [`skill-retro`](skills/skill-retro/SKILL.md) | Reviews the lessons that each skill collects, moves the proven ones into the skill, and drops the stale ones. | Claude Code, Codex |
 
@@ -59,6 +59,10 @@ At the cutoff nothing new starts. Agents that are already running finish first. 
 
 You get a few lines of news, then one question at a time. If you say "leave it open", the question stays open, and only the work that depends on it waits.
 
+It also offers the setup lessons that `/wind-down` saved, one at a time. Nothing changes until you accept it.
+
+To plan something new, say "grill me on this idea". It asks until no product decision is open, reads the plan back, and waits for your yes.
+
 **`/pause`**: you are close to a usage limit.
 
 ```
@@ -102,7 +106,7 @@ The `evals/` folders hold behavior tests for `check-in`, `pause` and `wind-down`
 
 - **The `pause` behavior tests are risky.** They start Claude with `--dangerously-skip-permissions`. Claude never stops to ask, and nothing confines it to the test folder. It can change or delete any file that your user account can.
 - **Give the test tools a new or empty folder.** They delete and rebuild only folders that they made themselves, and refuse any other folder that holds files. Don't keep your own files in a folder that they made.
-- `rotate`, `pause` and `wind-down` were edited after their last behavior tests. The test tools and some test requests were edited too, and no behavior test has run since.
+- `rotate`, `pause`, `wind-down` and `check-in` were edited after their last behavior tests. The test tools and some test requests were edited too, and no behavior test has run since.
 
 ## About this copy
 

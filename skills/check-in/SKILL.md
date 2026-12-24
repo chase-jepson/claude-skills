@@ -1,6 +1,6 @@
 ---
 name: check-in
-description: Run a live check-in while the user is at the computer and can answer now. Give a one-to-three-line update, settle open decisions one question at a time with the host's question tool, put everything else you need from them in one numbered list, then carry on. Use for /check-in or $check-in, "I'm here for a few minutes, where are we and what do you need me to decide?", "back now, walk me through the questions you parked", "what do you need from me to work on your own today?", or any return where the user offers to answer pending choices. Not for a plain "status?" or progress check while the user stays away (give a brief update and keep holding questions); not for pausing until usage resets (pause), ending the day with a launch prompt (wind-down), handing work to another session (rotate), or drafting status notes or questions for other people.
+description: Run a live check-in while the user is at the computer and can answer now. Give a one-to-three-line update, settle open decisions one question at a time with the host's question tool, put everything else you need from them in one numbered list, then carry on. Use for /check-in or $check-in, "I'm here for a few minutes, where are we and what do you need me to decide?", "back now, walk me through the questions you parked", "what do you need from me to work on your own today?", or any return where the user offers to answer pending choices. Also use when the user wants to be interviewed about a plan or idea before it is built: "grill me on this", "interview me until the plan is clear". Not for a plain "status?" or progress check while the user stays away (give a brief update and keep holding questions); not for pausing until usage resets (pause), ending the day with a launch prompt (wind-down), handing work to another session (rotate), or drafting status notes or questions for other people.
 ---
 
 # Check-in
@@ -70,6 +70,14 @@ Include questions the user parked "until my next check-in". If they gave a diffe
 condition ("after Finance replies", "tomorrow morning"), hold those until it is met. Drop anything
 they already answered. Note which questions depend on others: one answer can make another moot.
 
+Two more places to look:
+
+- **The next step of the agreed work.** If it rests on a product decision nobody has made, ask now,
+  before you build on a guess. If it is a whole new feature or idea, use the plan interview below.
+- **Setup lessons** in the checkpoint this session started from. Each one is a proposal. Offer it as
+  its own question, after the questions that hold up work. Apply only what the user accepts, and
+  prove that a new check fails on the real mistake.
+
 ## 1. Update
 
 One to three short lines. Lead with what changed or finished since the last update. Add what is
@@ -94,6 +102,8 @@ For each question:
 - **Wait for the submitted answer.** A default selection, a pre-selected option, silence, or time
   passing is never an answer. If a question tool comes back because it timed out or picked a
   default, the decision is still open.
+- **Challenge a conflict.** If an answer clashes with the code, the data or an earlier answer, say so
+  and ask which one wins.
 
 After each answer, before the next question:
 
@@ -122,6 +132,22 @@ Look at the tools you actually have now. Never call a tool that is not in your t
 | No question tool | Ask the one question in chat, once, at the end of your last message | End your turn and wait for the reply. Do not also ask it in an earlier message of the same turn. |
 
 `request_user_input` exists in Codex only in Plan mode. In Default mode, use the async tool.
+
+### Plan interview — for new work that is not settled
+
+Use this when the user asks for it ("grill me", "interview me about this plan"), or when the next
+agreed step is a new feature or idea with several open product decisions. It uses the question
+rules above and goes deeper:
+
+1. Look up every fact first: the repo, its docs, past decisions. Ask only for decisions.
+2. Ask until no product decision is open: who it is for, scope, behavior, data, and what "done"
+   looks like. An answer can open new questions. Technical choices stay yours.
+3. Read the plan back in under a page: what you will build and for whom, each decision, what is out
+   of scope, how you will prove it works, and the default for anything left open.
+4. Build nothing from that plan until the user says yes. Other authorized work can continue.
+
+If the user has only a few minutes, settle the decisions that hold up work first, then ask whether
+to do the interview now or park it. When the user asked only for an interview, skip the update.
 
 ## 3. Close
 

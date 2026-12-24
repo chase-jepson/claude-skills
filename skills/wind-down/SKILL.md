@@ -132,6 +132,14 @@ When the drain set is done or explicitly saved as unresolved:
   that would wake the model to do more work. Stop only what you positively identified as this
   session's and are authorized to stop. Leave everything else alone. A job you keep on purpose gets
   a line: owner, output path, risk if the session closes. If you could not verify something, say so.
+- **Setup lessons.** Fill the checkpoint's section of that name with at most three fixes to the
+  setup, most valuable first. Use only what you already know from this session: something the user
+  had to say twice, a mistake a check would have caught, a slow search, missing access, a costly
+  tool or agent that gave little, a rule that was stale or in conflict. Each one needs what
+  happened, the evidence, and the exact change and file. Pick the strongest fix that fits, in this
+  order: remove the cause, a test or lint rule, a hook, a skill, a written rule. Do not search
+  transcripts for lessons and do not apply a fix now: the next check-in offers them to the user.
+  "None" is a good answer. No secrets and no customer names.
 - `advance --state <path> --to checkpointed`.
 
 ## 5. The final reply is the kickoff

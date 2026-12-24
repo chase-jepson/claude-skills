@@ -61,6 +61,10 @@
 
 1. <question> — recommended: <...> — default if unanswered: <...>
 
+## Setup lessons (proposals for the user's next check-in, not applied)
+
+1. <what happened> — evidence: <...> — change: <exact change, file> | none
+
 ## First authorized action for the next session
 
 <exact step, its prerequisites, and any hold such as "gather context only">
